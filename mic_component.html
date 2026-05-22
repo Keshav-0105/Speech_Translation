@@ -1,0 +1,637 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinguaCast Mic Studio</title>
+    <style>
+        body {
+            background: transparent;
+            color: #f3f4f6;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 8px;
+            overflow: hidden;
+        }
+        
+        .studio-container {
+            background: rgba(22, 17, 43, 0.4);
+            border: 1px solid rgba(147, 51, 234, 0.15);
+            border-radius: 12px;
+            padding: 16px;
+            text-align: center;
+        }
+        
+        .visualizer-container {
+            position: relative;
+            width: 100%;
+            height: 80px;
+            background: rgba(10, 7, 20, 0.6);
+            border-radius: 8px;
+            margin-bottom: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            overflow: hidden;
+        }
+        
+        canvas {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        .status-glow {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            display: flex;
+            align-items: center;
+            font-size: 0.75rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #9ca3af;
+        }
+        
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #9ca3af;
+            margin-right: 6px;
+            transition: all 0.3s ease;
+        }
+        
+        .status-dot.active {
+            background: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+            animation: pulse 1.5s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.3); opacity: 0.4; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+        
+        .control-row {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        
+        button {
+            background: linear-gradient(135deg, #7c3aed 0%, #db2777 100%);
+            border: none;
+            color: white;
+            padding: 8px 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(124, 58, 237, 0.3);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 6px 16px rgba(124, 58, 237, 0.45);
+        }
+        
+        button:active {
+            transform: translateY(1px);
+        }
+        
+        button.stop {
+            background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.3);
+        }
+        
+        button.stop:hover {
+            box-shadow: 0 6px 16px rgba(239, 68, 68, 0.45);
+        }
+        
+        button:disabled {
+            background: #374151;
+            color: #9ca3af;
+            box-shadow: none;
+            cursor: not-allowed;
+            transform: none;
+        }
+        
+        .dual-transcript-display {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            text-align: left;
+            margin-top: 12px;
+        }
+        
+        .pane {
+            background: rgba(10, 7, 20, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            padding: 10px;
+            height: 110px;
+            overflow-y: auto;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+        
+        .pane-title {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+            color: #a855f7;
+            margin-bottom: 4px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .pane-content {
+            color: #e5e7eb;
+            word-wrap: break-word;
+        }
+        
+        .live-interim {
+            color: #38bdf8;
+            font-style: italic;
+        }
+        
+        .tts-btn {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: #e5e7eb;
+            padding: 2px 8px;
+            font-size: 0.65rem;
+            border-radius: 4px;
+            cursor: pointer;
+            box-shadow: none;
+        }
+        
+        .tts-btn:hover {
+            background: rgba(255, 255, 255, 0.15);
+            box-shadow: none;
+        }
+        
+        .lang-select-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 8px;
+            margin-bottom: 12px;
+            font-size: 0.8rem;
+        }
+        
+        .lang-select-box {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            flex: 1;
+        }
+        
+        select {
+            width: 100%;
+            background: #1e1b38;
+            color: #f3f4f6;
+            border: 1px solid rgba(147, 51, 234, 0.3);
+            border-radius: 6px;
+            padding: 5px;
+            font-size: 0.8rem;
+            margin-top: 4px;
+            outline: none;
+        }
+        
+        .dashboard-sync-btn {
+            width: 100%;
+            margin-top: 12px;
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+            justify-content: center;
+        }
+        .dashboard-sync-btn:hover {
+            box-shadow: 0 6px 16px rgba(16, 185, 129, 0.45);
+        }
+        
+        /* Audio Player wrapper inside iframe */
+        .audio-wave-mic {
+            color: #22c55e;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="studio-container">
+        <!-- Language selectors -->
+        <div class="lang-select-row">
+            <div class="lang-select-box">
+                <label for="src-lang">Source Language:</label>
+                <select id="src-lang">
+                    <option value="en-US" selected>English (United States)</option>
+                    <option value="hi-IN">Hindi (India)</option>
+                    <option value="es-ES">Spanish (Spain)</option>
+                    <option value="fr-FR">French (France)</option>
+                    <option value="ar-SA">Arabic (Saudi Arabia)</option>
+                    <option value="de-DE">German (Germany)</option>
+                    <option value="zh-CN">Chinese (Simplified)</option>
+                    <option value="ja-JP">Japanese</option>
+                    <option value="ru-RU">Russian</option>
+                    <option value="pt-BR">Portuguese (Brazil)</option>
+                    <option value="it-IT">Italian</option>
+                </select>
+            </div>
+            <div class="lang-select-box">
+                <label for="tgt-lang">Target Language:</label>
+                <select id="tgt-lang">
+                    <option value="es" selected>Spanish</option>
+                    <option value="hi">Hindi</option>
+                    <option value="en">English</option>
+                    <option value="fr">French</option>
+                    <option value="ar">Arabic</option>
+                    <option value="de">German</option>
+                    <option value="zh">Chinese</option>
+                    <option value="ja">Japanese</option>
+                    <option value="ru">Russian</option>
+                    <option value="pt">Portuguese</option>
+                    <option value="it">Italian</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Real-time visualizer canvas -->
+        <div class="visualizer-container">
+            <div class="status-glow">
+                <div class="status-dot" id="status-dot"></div>
+                <span id="status-text">Ready</span>
+            </div>
+            <canvas id="canvas"></canvas>
+        </div>
+
+        <!-- Control buttons -->
+        <div class="control-row">
+            <button id="start-btn" onclick="startRecording()">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M12 14c1.66 0 3-1.34 3-3V5c0-1.66-1.34-3-3-3S9 3.34 9 5v6c0 1.66 1.34 3 3 3zm5.3-3c0 3-2.54 5.1-5.3 5.1S6.7 14 6.7 11H5c0 3.41 2.72 6.23 6 6.72V21h2v-3.28c3.28-.48 6-3.3 6-6.72h-1.7z"/></svg>
+                Record Mic
+            </button>
+            <button id="stop-btn" class="stop" onclick="stopRecording()" disabled>
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h12v12H6z"/></svg>
+                Stop
+            </button>
+        </div>
+
+        <!-- Side-by-side Live Transcription and Live Translation display -->
+        <div class="dual-transcript-display">
+            <div class="pane">
+                <div class="pane-title">Live Transcript (Source)</div>
+                <div class="pane-content" id="source-text">Speak to record transcription...</div>
+            </div>
+            <div class="pane">
+                <div class="pane-title">
+                    Live Translation
+                    <button class="tts-btn" onclick="speakTranslation()">🔊 Listen</button>
+                </div>
+                <div class="pane-content" id="target-text">Translation will appear here...</div>
+            </div>
+        </div>
+
+        <!-- Synchronize Data to dashboard button -->
+        <button id="sync-btn" class="dashboard-sync-btn" onclick="sendToDashboard()" disabled>
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.5 2v6h-6M21.34 15.57a10 10 0 1 1-.57-8.38l5.67-5.67"/></svg>
+            Send to Analytics Dashboard
+        </button>
+    </div>
+
+    <script>
+        // Web Speech API interfaces
+        let recognition = null;
+        let recording = false;
+        let audioContext = null;
+        let analyser = null;
+        let microphone = null;
+        let javascriptNode = null;
+        let animationFrameId = null;
+        
+        // Transcribed segments data
+        let segments = [];
+        let finalTranscript = "";
+        let finalTranslation = "";
+        let startTime = null;
+
+        // Visualizer Setup
+        const canvas = document.getElementById("canvas");
+        const ctx = canvas.getContext("2d");
+        
+        function resizeCanvas() {
+            canvas.width = canvas.parentElement.clientWidth;
+            canvas.height = canvas.parentElement.clientHeight;
+        }
+        resizeCanvas();
+        window.addEventListener('resize', resizeCanvas);
+
+        // Draw flat line as baseline
+        function drawBaseline() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            ctx.strokeStyle = "rgba(147, 51, 234, 0.4)";
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.moveTo(0, canvas.height / 2);
+            ctx.lineTo(canvas.width, canvas.height / 2);
+            ctx.stroke();
+        }
+        drawBaseline();
+
+        // Web Speech API Initialization
+        if ('webkitSpeechRecognition' in window || 'SpeechRecognition' in window) {
+            const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            recognition = new SpeechRecognition();
+            recognition.continuous = true;
+            recognition.interimResults = true;
+            
+            recognition.onstart = () => {
+                document.getElementById("status-dot").className = "status-dot active";
+                document.getElementById("status-text").innerText = "Recording...";
+                startTime = Date.now();
+            };
+            
+            recognition.onerror = (e) => {
+                console.error("SpeechRecognition error:", e);
+                document.getElementById("status-text").innerText = "Error: " + e.error;
+                stopRecording();
+            };
+            
+            recognition.onend = () => {
+                document.getElementById("status-dot").className = "status-dot";
+                document.getElementById("status-text").innerText = "Stopped";
+            };
+            
+            recognition.onresult = async (event) => {
+                let interimTranscript = "";
+                let localFinalText = "";
+                
+                for (let i = event.resultIndex; i < event.results.length; ++i) {
+                    if (event.results[i].isFinal) {
+                        localFinalText += event.results[i][0].transcript;
+                        
+                        // Add segment
+                        const segText = event.results[i][0].transcript.trim();
+                        if (segText) {
+                            const curTime = (Date.now() - startTime) / 1000;
+                            const prevTime = segments.length > 0 ? segments[segments.length - 1].end : 0;
+                            
+                            // Call Translation API client-side
+                            const srcLangCode = document.getElementById("src-lang").value.split("-")[0];
+                            const tgtLangCode = document.getElementById("tgt-lang").value;
+                            
+                            const translatedSeg = await fetchTranslation(segText, srcLangCode, tgtLangCode);
+                            
+                            segments.push({
+                                index: segments.length + 1,
+                                start: prevTime,
+                                end: curTime,
+                                text: segText,
+                                translation: translatedSeg
+                            });
+                            
+                            // Update finalized visual display
+                            updateFullTranscriptDisplay();
+                        }
+                    } else {
+                        interimTranscript += event.results[i][0].transcript;
+                    }
+                }
+                
+                // Show real-time feedback
+                if (interimTranscript) {
+                    const srcDisplay = document.getElementById("source-text");
+                    // Append interim results in cyan color
+                    const completedText = segments.map(s => s.text).join(" ");
+                    srcDisplay.innerHTML = completedText + (completedText ? " " : "") + `<span class="live-interim">${interimTranscript}</span>`;
+                }
+            };
+        } else {
+            document.getElementById("status-text").innerText = "ASR Unssuported (Use Chrome/Edge)";
+            document.getElementById("start-btn").disabled = true;
+        }
+
+        // Live Free Translation using MyMemory API
+        async function fetchTranslation(text, src, tgt) {
+            try {
+                const response = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${src}|${tgt}`);
+                const data = await response.json();
+                if (data && data.responseData) {
+                    return data.responseData.translatedText;
+                }
+                return "[Translation Error]";
+            } catch (err) {
+                console.error("Translation error:", err);
+                return "[Translation Offline]";
+            }
+        }
+
+        function updateFullTranscriptDisplay() {
+            const srcDisplay = document.getElementById("source-text");
+            const tgtDisplay = document.getElementById("target-text");
+            
+            if (segments.length === 0) {
+                srcDisplay.innerText = "Speak to record transcription...";
+                tgtDisplay.innerText = "Translation will appear here...";
+                return;
+            }
+            
+            srcDisplay.innerText = segments.map(s => s.text).join(" ");
+            tgtDisplay.innerText = segments.map(s => s.translation).join(" ");
+            
+            // Enable sync to dashboard
+            document.getElementById("sync-btn").disabled = false;
+        }
+
+        // Audio Waveform Visualization Logic
+        function startRecording() {
+            if (!recognition) return;
+            
+            // Reset state
+            segments = [];
+            document.getElementById("source-text").innerText = "Listening...";
+            document.getElementById("target-text").innerText = "Translating...";
+            document.getElementById("sync-btn").disabled = true;
+            
+            recording = true;
+            document.getElementById("start-btn").disabled = true;
+            document.getElementById("stop-btn").disabled = false;
+            
+            // Set language on ASR
+            recognition.lang = document.getElementById("src-lang").value;
+            recognition.start();
+            
+            // Init Audio Visualizer
+            initVisualizer();
+        }
+
+        function stopRecording() {
+            recording = false;
+            document.getElementById("start-btn").disabled = false;
+            document.getElementById("stop-btn").disabled = true;
+            
+            if (recognition) {
+                recognition.stop();
+            }
+            
+            // Stop Visualizer
+            if (animationFrameId) {
+                cancelAnimationFrame(animationFrameId);
+            }
+            
+            if (microphone) {
+                microphone.getTracks().forEach(track => track.stop());
+            }
+            
+            if (audioContext) {
+                audioContext.close();
+            }
+            
+            drawBaseline();
+        }
+
+        function initVisualizer() {
+            navigator.mediaDevices.getUserMedia({ audio: true, video: false })
+            .then(function(stream) {
+                microphone = stream;
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+                analyser = audioContext.createAnalyser();
+                analyser.fftSize = 256;
+                
+                const source = audioContext.createMediaStreamSource(stream);
+                source.connect(analyser);
+                
+                const bufferLength = analyser.frequencyBinCount;
+                const dataArray = new Uint8Array(bufferLength);
+                
+                function draw() {
+                    if (!recording) return;
+                    animationFrameId = requestAnimationFrame(draw);
+                    
+                    analyser.getByteTimeDomainData(dataArray);
+                    
+                    ctx.clearRect(0, 0, canvas.width, canvas.height);
+                    ctx.lineWidth = 3;
+                    
+                    // Create beautiful neon purple/pink/cyan gradient for line
+                    const gradient = ctx.createLinearGradient(0, 0, canvas.width, 0);
+                    gradient.addColorStop(0, '#06b6d4'); // Cyan
+                    gradient.addColorStop(0.5, '#a855f7'); // Purple
+                    gradient.addColorStop(1, '#db2777'); // Pink
+                    ctx.strokeStyle = gradient;
+                    
+                    ctx.beginPath();
+                    
+                    const sliceWidth = canvas.width * 1.0 / bufferLength;
+                    let x = 0;
+                    
+                    for (let i = 0; i < bufferLength; i++) {
+                        const v = dataArray[i] / 128.0;
+                        const y = v * canvas.height / 2;
+                        
+                        if (i === 0) {
+                            ctx.moveTo(x, y);
+                        } else {
+                            ctx.lineTo(x, y);
+                        }
+                        
+                        x += sliceWidth;
+                    }
+                    
+                    ctx.lineTo(canvas.width, canvas.height / 2);
+                    ctx.stroke();
+                }
+                
+                draw();
+            })
+            .catch(function(err) {
+                console.error("Microphone access error:", err);
+                document.getElementById("status-text").innerText = "Mic Error";
+            });
+        }
+
+        // Browser Text-To-Speech (TTS) using speechSynthesis
+        function speakTranslation() {
+            const tgtText = segments.map(s => s.translation).join(" ");
+            if (!tgtText || tgtText.startsWith("Translation will")) return;
+            
+            const synth = window.speechSynthesis;
+            if (synth.speaking) {
+                synth.cancel();
+                return;
+            }
+            
+            const utterance = new SpeechSynthesisUtterance(tgtText);
+            const targetLang = document.getElementById("tgt-lang").value;
+            
+            // Map 2-letter lang code to local voices
+            utterance.lang = targetLang;
+            
+            // Try to find matching voice
+            const voices = synth.getVoices();
+            const matchingVoice = voices.find(v => v.lang.startsWith(targetLang));
+            if (matchingVoice) {
+                utterance.voice = matchingVoice;
+            }
+            
+            synth.speak(utterance);
+        }
+
+        // Send recorded data back to Python Backend server
+        async function sendToDashboard() {
+            if (segments.length === 0) return;
+            
+            const syncBtn = document.getElementById("sync-btn");
+            const prevText = syncBtn.innerText;
+            syncBtn.disabled = true;
+            syncBtn.innerText = "Synchronizing...";
+            
+            const payload = {
+                source_language: document.getElementById("src-lang").value,
+                target_language: document.getElementById("tgt-lang").value,
+                duration: (Date.now() - startTime) / 1000,
+                segments: segments.map(s => ({
+                    start: s.start,
+                    end: s.end,
+                    text: s.text,
+                    translation: s.translation
+                }))
+            };
+            
+            try {
+                // Post to Python background server on port 5050
+                const response = await fetch('http://localhost:5050/api/transcript', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(payload)
+                });
+                
+                const resData = await response.json();
+                if (resData.status === "success") {
+                    syncBtn.innerText = "✓ Synced with Dashboard!";
+                    setTimeout(() => {
+                        syncBtn.innerText = prevText;
+                        syncBtn.disabled = false;
+                    }, 2000);
+                } else {
+                    throw new Error("Invalid server response");
+                }
+            } catch (err) {
+                console.error("Dashboard sync error:", err);
+                syncBtn.innerText = "⚠ Sync Failed (Offline)";
+                setTimeout(() => {
+                    syncBtn.innerText = prevText;
+                    syncBtn.disabled = false;
+                }, 3000);
+            }
+        }
+    </script>
+</body>
+</html>

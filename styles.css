@@ -1,0 +1,213 @@
+/* Premium Dark Glassmorphic Design System for LinguaCast */
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=Space+Grotesk:wght@300;400;500;700&display=swap');
+
+:root {
+    --bg-gradient: linear-gradient(135deg, #070512 0%, #0d0b21 50%, #020205 100%);
+    --card-bg: rgba(17, 12, 28, 0.55);
+    --card-border: rgba(168, 85, 247, 0.2);
+    --card-border-hover: rgba(168, 85, 247, 0.45);
+    --accent-purple: #a855f7;
+    --accent-pink: #ec4899;
+    --accent-blue: #3b82f6;
+    --accent-cyan: #06b6d4;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    
+    /* Sentiment Colors */
+    --color-happy: #10b981;
+    --color-sad: #3b82f6;
+    --color-angry: #ef4444;
+    --color-neutral: #a855f7;
+}
+
+/* Global Font & Dark Background Settings */
+.stApp {
+    background: var(--bg-gradient) !important;
+    font-family: 'Outfit', sans-serif !important;
+    color: var(--text-primary) !important;
+}
+
+/* Custom Typography & Headers (Bright White/Cream Color for Dark Mode) */
+h1, h2, h3, h4, h5, h6 {
+    font-family: 'Space Grotesk', sans-serif !important;
+    font-weight: 700 !important;
+    color: #f8fafc !important;
+    letter-spacing: -0.02em !important;
+}
+
+.title-glow {
+    background: linear-gradient(90deg, #a855f7 0%, #ec4899 50%, #06b6d4 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    font-weight: 800 !important;
+    text-shadow: 0px 0px 25px rgba(168, 85, 247, 0.25);
+}
+
+/* Dark Glassmorphic Cards */
+.lc-card {
+    background: var(--card-bg) !important;
+    backdrop-filter: blur(20px) !important;
+    -webkit-backdrop-filter: blur(20px) !important;
+    border: 1px solid var(--card-border) !important;
+    border-radius: 16px !important;
+    padding: 24px !important;
+    margin-bottom: 20px !important;
+    box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.3) !important;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+}
+
+.lc-card:hover {
+    border: 1px solid var(--card-border-hover) !important;
+    box-shadow: 0 12px 40px 0 rgba(168, 85, 247, 0.15) !important;
+    transform: translateY(-2px) !important;
+}
+
+/* Subtitle Sync & Karaoke Styling in Dark Mode */
+.karaoke-container {
+    height: 380px;
+    overflow-y: auto;
+    padding: 16px;
+    border-radius: 12px;
+    background: rgba(9, 9, 11, 0.4);
+    border: 1px solid rgba(168, 85, 247, 0.15);
+    scroll-behavior: smooth;
+}
+
+/* Scrollbar Styling */
+.karaoke-container::-webkit-scrollbar {
+    width: 6px;
+}
+.karaoke-container::-webkit-scrollbar-track {
+    background: transparent;
+}
+.karaoke-container::-webkit-scrollbar-thumb {
+    background: rgba(168, 85, 247, 0.2);
+    border-radius: 3px;
+}
+.karaoke-container::-webkit-scrollbar-thumb:hover {
+    background: rgba(168, 85, 247, 0.5);
+}
+
+.karaoke-phrase {
+    margin-bottom: 18px;
+    font-size: 1.15rem;
+    line-height: 1.6;
+    color: var(--text-secondary);
+    transition: color 0.2s ease;
+    padding: 8px;
+    border-radius: 8px;
+}
+
+.karaoke-phrase.active {
+    color: #ffffff;
+    background: rgba(168, 85, 247, 0.12);
+    border-left: 3px solid var(--accent-purple);
+}
+
+.karaoke-word {
+    display: inline-block;
+    margin-right: 4px;
+    transition: all 0.25s ease;
+}
+
+.karaoke-word.active {
+    color: #38bdf8;
+    font-weight: 700;
+    text-shadow: 0 0 10px rgba(56, 189, 248, 0.7);
+    transform: scale(1.05);
+}
+
+/* Sentiment Indicators for Dark Theme */
+.sentiment-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: 6px 16px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+}
+
+.sentiment-happy {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: var(--color-happy) !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+}
+
+.sentiment-sad {
+    background: rgba(59, 130, 246, 0.15) !important;
+    color: var(--color-sad) !important;
+    border: 1px solid rgba(59, 130, 246, 0.3) !important;
+}
+
+.sentiment-angry {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: var(--color-angry) !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+}
+
+.sentiment-neutral {
+    background: rgba(168, 85, 247, 0.15) !important;
+    color: var(--color-neutral) !important;
+    border: 1px solid rgba(168, 85, 247, 0.3) !important;
+}
+
+/* Accessibility RTL Support */
+.rtl-text {
+    direction: rtl !important;
+    text-align: right !important;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif !important;
+}
+
+/* Key Metrics */
+.metric-box {
+    text-align: center;
+    padding: 16px;
+    background: rgba(255, 255, 255, 0.02);
+    border-radius: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.metric-value {
+    font-size: 2rem;
+    font-weight: 800;
+    font-family: 'Space Grotesk', sans-serif;
+    color: #ffffff;
+}
+
+.metric-label {
+    font-size: 0.75rem;
+    color: var(--text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-top: 4px;
+}
+
+/* Sidebar Custom Styling (Dark Obsidian Accent) */
+[data-testid="stSidebar"] {
+    background-color: #070512 !important;
+    border-right: 1px solid rgba(168, 85, 247, 0.15) !important;
+}
+
+/* Custom styled inputs */
+div[data-baseweb="select"] {
+    background-color: rgba(17, 12, 28, 0.7) !important;
+    border-radius: 8px !important;
+    border: 1px solid rgba(168, 85, 247, 0.2) !important;
+}
+
+/* Audio Player styling container */
+.audio-player-wrapper {
+    background: rgba(17, 12, 28, 0.5);
+    border-radius: 12px;
+    padding: 12px;
+    border: 1px solid rgba(255, 255, 255, 0.05);
+    margin-top: 10px;
+}
+
+/* Interactive Plotly Overwrite */
+svg.main-svg {
+    background: transparent !important;
+}
